@@ -919,6 +919,7 @@ h1{margin:0;padding:6px;text-align:center;font-size:18px;border-bottom:1px solid
 .bk{flex:1;display:grid;grid-template-columns:auto 10px 1fr;column-gap:4px;align-items:baseline;line-height:1.8}.bk .ed{min-height:18px}.bk .cl{text-align:center}.bankwrap{display:flex;gap:8px;align-items:flex-start;padding:4px}.bankwrap .qr{flex:none}.nop{font-size:11px;margin-top:4px}.pv .nop{display:none}
 .sig td{position:relative;height:160px;vertical-align:top;text-align:center;width:50%}.sgap{display:none}.siglab{position:absolute;left:6px;right:6px;bottom:6px;text-align:center;font-weight:bold}
 .sigmid{position:absolute;left:6px;right:6px;top:24px;bottom:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}#sigImg{max-height:56px;max-width:80%;object-fit:contain}.sigmid .nop{margin:0}
+.rmw{margin:2px 0 0!important}.rmw button{padding:0 5px;font-size:11px;line-height:15px;color:#b00020;border-color:#b00020}
 @media print{
   @page{size:A4 portrait;margin:0}
   html{width:210mm!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important}
@@ -969,7 +970,7 @@ h1{margin:0;padding:6px;text-align:center;font-size:18px;border-bottom:1px solid
 </div>
 
 <div id="invv" hidden>
-<div class="bar"><button id="bBack">← Dashboard</button><span id="bE"><button class="p" id="bSave">Save</button> <button id="bPrev">Preview</button></span><span id="bV"><button id="bEdit">Edit</button></span><button id="bPrint">Print / PDF</button><small id="hint" style="align-self:center">Yellow fields are editable. QR codes update automatically.</small></div>
+<div class="bar"><button id="bBack">← Dashboard</button><span id="bE"><button class="p" id="bSave">Save</button> <button id="bPrev">Preview</button> <button id="bAddRow" type="button">+ Add row</button></span><span id="bV"><button id="bEdit">Edit</button></span><button id="bPrint">Print / PDF</button><small id="hint" style="align-self:center">Yellow fields are editable. QR codes update automatically.</small></div>
 <div class="pg" id="inv">
 <h1 style="position:relative"><span id="dtitle">TAX INVOICE</span><span class="nop" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0"><select id="dtype" style="font-size:11px"><option value="TAX INVOICE">Tax Invoice</option><option value="PROFORMA INVOICE">Proforma Invoice</option></select></span></h1>
 <table class="t"><tr>
@@ -1016,7 +1017,7 @@ const $=i=>document.getElementById(i),num=v=>parseFloat(String(v).replace(/[^0-9
 const KEY='jm_invoices',read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return{}}},write=o=>localStorage.setItem(KEY,JSON.stringify(o));
 const clean=h=>String(h).replace(/<(?!\/?(br|div|i|b)\b)[^>]*>/gi,'');
 const body=$('rows');
-for(let r=0;r<8;r++){let h=`<tr><td class="c">${r+1}</td>`;for(let c=0;c<6;c++)h+=`<td class="ed ${c==0?'':c==1||c==4?'c':'r'}" data-k="i${r}_${c}"></td>`;body.insertAdjacentHTML('beforeend',h+'<td class="r amt">0.00</td></tr>');}
+for(let r=0;r<8;r++){let h=`<tr><td class="c"><span class="sn">${r+1}</span><div class="nop rmw"><button type="button" class="rmrow" title="Remove this row">✕</button></div></td>`;for(let c=0;c<6;c++)h+=`<td class="ed ${c==0?'':c==1||c==4?'c':'r'}" data-k="i${r}_${c}"></td>`;body.insertAdjacentHTML('beforeend',h+'<td class="r amt">0.00</td></tr>');}
 const keys=[...document.querySelectorAll('#inv [data-k]')],DEF={};keys.forEach(e=>DEF[e.dataset.k]=e.innerHTML);
 const today=()=>new Date().toLocaleDateString('en-GB').replace(/\//g,'-');
 const cps=[...document.querySelectorAll('input[name=cp]')];
@@ -1037,7 +1038,7 @@ function fillSel(){const L=banks();$('bsel').innerHTML=L.map((x,i)=>`<option val
 $('bsel').onchange=()=>{const x=banks()[$('bsel').value];if(!x)return;setk('bn',x.n);setk('ba',x.a);setk('bi',x.i);setk('bb',x.b);calc();};
 $('bsave').onclick=()=>{const x={n:t('bn'),a:t('ba'),i:t('bi'),b:t('bb')};if(!x.n||!x.a)return alert('Enter bank name and account no first');const L=banks().filter(y=>y.a!==x.a);L.push(x);localStorage.setItem('jm_banks',JSON.stringify(L));fillSel();alert('Bank option saved');};
 function calc(){
-let sub=0,hsn='';const G={};body.querySelectorAll('tr').forEach(tr=>{const c=tr.children,a=num(c[3].textContent)*num(c[4].textContent)*(1-num(c[6].textContent)/100);tr.querySelector('.amt').textContent=a?f2(a):'0.00';sub+=a;const hh=c[2].textContent.trim();if(!hsn&&hh)hsn=hh;if(a||hh)G[hh]=(G[hh]||0)+a;});
+let sub=0,hsn='';const G={};body.querySelectorAll('tr').forEach(tr=>{if(tr.hidden)return;const c=tr.children,a=num(c[3].textContent)*num(c[4].textContent)*(1-num(c[6].textContent)/100);tr.querySelector('.amt').textContent=a?f2(a):'0.00';sub+=a;const hh=c[2].textContent.trim();if(!hsn&&hh)hsn=hh;if(a||hh)G[hh]=(G[hh]||0)+a;});
 const tb=$('tbt');if(!tb.textContent.trim()&&tb.innerHTML)tb.innerHTML='';tb.dataset.auto=f2(sub);if(tb.textContent.trim())sub=num(tb.textContent);
 const cr=num(t('cr')),sr=num(t('sr')),ir=num(t('ir')),ar=num(t('ar')),cg=sub*cr/100,sg=sub*sr/100,ig=sub*ir/100,raw=sub+cg+sg+ig,adv=Math.round(raw*ar)/100,net=raw-adv,tot=Math.round(net);T={tot,gst:cg+sg+ig};
 $('cl').textContent=cr;$('sl').textContent=sr;$('il').textContent=ir;$('igst').textContent=f2(ig);$('cgst').textContent=f2(cg);$('sgst').textContent=f2(sg);$('ro').textContent=f2(tot-net);$('adv').textContent=f2(adv);$('al').textContent=ar;$('tot').textContent='₹ '+f2(tot);
@@ -1060,15 +1061,25 @@ let sigAuto=true;
 const syncSig=()=>{if(sigAuto)sigEl.textContent=billFirst();};
 const checkSigAuto=()=>{const v=sigEl.textContent.trim();sigAuto=(v===''||v===billFirst());};
 document.addEventListener('input',e=>{if(e.target===billEl)syncSig();else if(e.target===sigEl)checkSigAuto();});
+/* ---- remove / restore product rows ---- */
+function renum(){let n=0;body.querySelectorAll('tr').forEach(tr=>{if(!tr.hidden)tr.querySelector('.sn').textContent=++n;});}
+const visRows=()=>[...body.rows].filter(tr=>!tr.hidden);
+body.addEventListener('click',e=>{const b=e.target.closest('.rmrow');if(!b)return;
+const tr=b.closest('tr'),cells=[...tr.children].slice(1,7),used=cells.some(c=>c.textContent.trim());
+if(used&&!confirm('This row has data. Remove it?'))return;
+cells.forEach(c=>c.innerHTML='');
+if(visRows().length>1)tr.hidden=true;
+renum();calc();});
+$('bAddRow').onclick=()=>{const tr=[...body.rows].find(r=>r.hidden);if(!tr)return alert('All 8 rows are already shown');tr.hidden=false;renum();calc();};
 /* ---- storage ---- */
 let cur=null;
 function load(id){const d=(id&&read()[id])||{},v=d.v||{};
 keys.forEach(e=>{const k=e.dataset.k;e.innerHTML=k in v?clean(v[k]):(k==='invdate'?today():DEF[k]);});
-cps.forEach((c,i)=>c.checked=i===(d.cp||0));$('qt').value=d.qt||'acc';$('dtype').value=d.dt||'TAX INVOICE';$('dtitle').textContent=$('dtype').value;checkSigAuto();fillSel();calc();}
+cps.forEach((c,i)=>c.checked=i===(d.cp||0));const hr=d.hr||[];[...body.rows].forEach((tr,i)=>tr.hidden=hr.includes(i));renum();$('qt').value=d.qt||'acc';$('dtype').value=d.dt||'TAX INVOICE';$('dtitle').textContent=$('dtype').value;checkSigAuto();fillSel();calc();}
 function parseDate(s){let m=String(s).match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(m)return new Date(+m[3],m[2]-1,+m[1]).getTime();m=String(s).match(/(\d{4})-(\d\d)-(\d\d)/);return m?new Date(+m[1],m[2]-1,+m[3]).getTime():0;}
 function save(){calc();const db=read(),id=cur||'inv'+Date.now(),v={};keys.forEach(e=>v[e.dataset.k]=e.innerHTML);
 const cust=document.querySelector('#inv [data-k="bill"]').innerText.split('\n')[0].trim();
-db[id]={v,cp:cps.findIndex(c=>c.checked),qt:$('qt').value,dt:$('dtype').value,m:{type:$('dtype').value,no:t('invno'),date:t('invdate'),dt:parseDate(t('invdate'))||Date.now(),cust,po:t('po'),total:T.tot,gst:T.gst}};
+db[id]={v,hr:[...body.rows].map((tr,i)=>tr.hidden?i:-1).filter(i=>i>=0),cp:cps.findIndex(c=>c.checked),qt:$('qt').value,dt:$('dtype').value,m:{type:$('dtype').value,no:t('invno'),date:t('invdate'),dt:parseDate(t('invdate'))||Date.now(),cust,po:t('po'),total:T.tot,gst:T.gst}};
 write(db);cur=id;history.replaceState(null,'','#/edit/'+id);return id;}
 function mode(edit){$('invv').className=edit?'':'pv';$('inv').className='pg'+(edit?'':' pv');
 document.querySelectorAll('#inv [data-k]').forEach(e=>edit?e.setAttribute('contenteditable','true'):e.removeAttribute('contenteditable'));
